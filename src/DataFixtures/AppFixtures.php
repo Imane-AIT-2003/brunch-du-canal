@@ -47,6 +47,7 @@ class AppFixtures extends Fixture
         $reservation-> setTablePrete($faker->boolean());
         $reservation-> setResaConfirmee($faker->boolean());
         $reservation-> setTableResa($faker->randomElement($tables));
+        $reservation-> setIsTerminee($faker->boolean());
 
         $manager->persist($reservation);
     }
