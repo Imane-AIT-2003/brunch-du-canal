@@ -1,0 +1,7 @@
+<ol class="progress" id="progress">
+  {% for i, libelle in {1: 'Date & heure', 2: 'Votre créneau', 3: 'Vos informations'} %}
+    <li class="{{ i == etape ? 'current' : (i < etape ? 'done' : '') }}">
+      <span>{{ i < etape ? '✓' : i }}</span><small>{{ libelle }}</small>
+    </li>
+  {% endfor %}
+</ol>

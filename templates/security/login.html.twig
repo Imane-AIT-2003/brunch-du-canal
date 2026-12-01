@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace équipe{% endblock %}
+
+{% block body %}
+  <main class="confirmation-page">
+    <div class="confirmation-visual">
+      <img src="{{ asset('images/brunch-canal-hero.jpg') }}" alt="" />
+      <div>
+        <p class="eyebrow">Brunch du canal</p>
+        <blockquote>« Un bon service commence avant l’arrivée des clients. »</blockquote>
+        <span>Espace gérante &amp; serveurs</span>
+      </div>
+    </div>
+
+    <section class="confirmation-panel">
+      <div class="confirmation-form">
+        <span class="mail-icon" aria-hidden="true">✦</span>
+        <p class="eyebrow">Back-office</p>
+        <h1>Espace équipe</h1>
+        <p>Connectez-vous avec votre nom d’utilisateur pour gérer les réservations, les tables et les serveurs.</p>
+        <form method="post" action="{{ path('app_login') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" />
+          <label>
+            <span>Nom d’utilisateur</span>
+            <input name="_username" required autocomplete="username" value="{{ dernier_identifiant }}" autofocus />
+          </label>
+          <label class="spaced">
+            <span>Mot de passe</span>
+            <input name="_password" type="password" required autocomplete="current-password" />
+          </label>
+          {% if erreur %}<p class="form-error">Identifiants invalides.</p>{% endif %}
+          <button class="button button--dark" type="submit">Se connecter <span>→</span></button>
+        </form>
+        <small class="privacy-note"><a href="{{ path('app_home') }}">← Retour au site</a></small>
+      </div>
+    </section>
+  </main>
+{% endblock %}
+
+{% block footer %}{% endblock %}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+  <body style="margin:0;background:#fbf8f1;font-family:Helvetica,Arial,sans-serif;color:#17352e;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;">
+            <tr><td style="background:#1f493e;color:#f4efe4;padding:22px 32px;font-family:Georgia,serif;font-size:22px;">Brunch du canal</td></tr>
+            <tr>
+              <td style="padding:36px 32px;">
+                <h1 style="font-family:Georgia,serif;font-weight:normal;font-size:28px;margin:0 0 16px;">{{ titre }}</h1>
+                <p style="font-size:14px;line-height:1.7;color:#5a6863;margin:0 0 8px;">Bonjour {{ pseudo }},</p>
+                <p style="font-size:14px;line-height:1.7;color:#5a6863;margin:0 0 24px;">{{ message }}</p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f0e9;">
+                  <tr>
+                    <td style="padding:16px 20px;font-size:13px;line-height:1.7;">
+                      <strong style="font-family:Georgia,serif;">{{ resume }}</strong>
+                      {% if table %}<br />{{ table }}{% endif %}
+                    </td>
+                  </tr>
+                </table>
+                {% if lien %}
+                  <p style="margin:28px 0 0;">
+                    <a href="{{ lien }}" style="display:inline-block;background:#17352e;color:#ffffff;text-decoration:none;font-size:11px;letter-spacing:.09em;text-transform:uppercase;padding:16px 24px;">{{ libelle_lien }}</a>
+                  </p>
+                {% endif %}
+              </td>
+            </tr>
+            <tr><td style="padding:0 32px 28px;font-size:11px;color:#84908b;">Brunch du canal · Paris 10e · Ouvert du mercredi au dimanche, 9h00 — 16h00</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

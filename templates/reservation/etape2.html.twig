@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Choisir un créneau{% endblock %}
+
+{% block body %}
+  <main class="inner-page booking-page">
+    <div class="page-heading">
+      <p class="eyebrow">Votre moment au bord de l’eau</p>
+      <h1>Réserver une table</h1>
+      <p>Voici les créneaux de la journée, selon les places restantes.</p>
+    </div>
+
+    {% include 'reservation/_progress.html.twig' with {etape: 2} %}
+
+    <div class="booking-shell">
+      <section class="booking-content">
+        <div class="section-heading">
+          <span>02</span>
+          <div>
+            <h2>Choisissez votre créneau</h2>
+            <p>{{ jour|jour_fr }} · {{ places }} personne{{ places > 1 ? 's' }} · {{ capacite }} couverts servis par heure</p>
+          </div>
+        </div>
+
+        {% if choix and not choix.suffisant %}
+          <div class="notice">
+            {% if choix.restantes == 0 %}
+              Le créneau de <strong>{{ heure }}</strong> est complet.
+            {% else %}
+              Il ne reste que <strong>{{ choix.restantes }} place{{ choix.restantes > 1 ? 's' }}</strong> à {{ heure }} pour {{ places }} personnes.
+            {% endif %}
+            Vous pouvez vous inscrire sur la liste d’attente, réduire le nombre de places ou choisir un autre créneau.
+          </div>
+        {% elseif not choix %}
+          <div class="notice">Le créneau de {{ heure }} n’est plus réservable ce jour-là. Choisissez parmi les créneaux ci-dessous.</div>
+        {% endif %}
+
+        {% if creneaux is empty %}
+          <p class="form-error">Aucun créneau n’est disponible ce jour-là.</p>
+        {% endif %}
+
+        <div class="slot-list">
+          {% for c in creneaux %}
+            <div class="slot {{ c.heure == heure ? 'chosen' }} {{ not c.suffisant ? 'full' }}">
+              <span class="slot-time">{{ c.heure }}</span>
+              <div class="slot-info">
+                <strong>
+                  {% if c.restantes == 0 %}Complet{% else %}{{ c.restantes }} place{{ c.restantes > 1 ? 's' }} restante{{ c.restantes > 1 ? 's' }}{% endif %}
+                </strong>
+                {% if c.heure == heure %}<em>· votre choix</em>{% endif %}
+                <div class="slot-meter"><i style="width: {{ (c.occupees / capacite * 100)|round }}%"></i></div>
+              </div>
+              <div class="slot-actions">
+                {% if c.suffisant %}
+                  <a class="button button--dark button--small" href="{{ path('app_reserver_informations', {date: date, heure: c.heure, places: places}) }}">Choisir</a>
+                {% else %}
+                  {% if c.restantes > 0 %}
+                    <a class="button button--outline button--small" href="{{ path('app_reserver_creneaux', {date: date, heure: c.heure, places: c.restantes}) }}">Réduire à {{ c.restantes }} place{{ c.restantes > 1 ? 's' }}</a>
+                  {% endif %}
+                  <a class="button button--dark button--small" href="{{ path('app_reserver_informations', {date: date, heure: c.heure, places: places, attente: 1}) }}">Liste d’attente</a>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="form-footer">
+          <a class="text-button" href="{{ path('app_reserver', {date: date, heure: heure, places: places}) }}">← Modifier la date ou l’heure</a>
+        </div>
+      </section>
+    </div>
+  </main>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block header %}
+  {% set route = app.request.attributes.get('_route') %}
+  <header class="site-header site-header--light site-header--admin" id="site-header">
+    <a class="brand" href="{{ path('admin_reservations') }}" aria-label="Back-office">
+      <span class="brand-mark">BC</span>
+      <span><strong>Brunch</strong><small>back-office</small></span>
+    </a>
+    <nav aria-label="Navigation back-office">
+      <a class="{{ route starts with 'admin_reservation' ? 'active' }}" href="{{ path('admin_reservations') }}">Réservations</a>
+      <a class="{{ route starts with 'admin_table' ? 'active' }}" href="{{ path('admin_tables') }}">Tables</a>
+      {% if is_granted('ROLE_GERANT') %}
+        <a class="{{ route == 'admin_serveurs' ? 'active' }}" href="{{ path('admin_serveurs') }}">Serveurs</a>
+      {% endif %}
+    </nav>
+    <a class="header-cta" href="{{ path('app_logout') }}" title="Se déconnecter">Déconnexion · {{ app.user.prenom }}</a>
+  </header>
+{% endblock %}
+
+{% block footer %}
+  <footer class="site-footer">
+    <span>Connecté en tant que {{ app.user.nomComplet }} · {{ is_granted('ROLE_GERANT') ? 'Gérante' : 'Serveur' }}</span>
+    <a href="{{ path('app_home') }}">Voir le site client</a>
+  </footer>
+{% endblock %}

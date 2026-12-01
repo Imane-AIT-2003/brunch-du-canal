@@ -3,59 +3,96 @@
 namespace App\Entity;
 
 use App\Repository\ReservationRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Cycle de vie : en attente → enregistrée → confirmée → prête → terminée
+ * (ou annulée à tout moment). Les booléens suivent le MCD ; « isEnAttente » et
+ * « isAnnulee » ont été ajoutés pour gérer la liste d'attente et les annulations.
+ */
 #[ORM\Entity(repositoryClass: ReservationRepository::class)]
+#[ORM\Table(name: 'reservation')]
+#[ORM\Index(columns: ['date_heure_resa'], name: 'idx_reservation_date')]
 class Reservation
 {
+    public const STATUT_ATTENTE = 'attente';
+    public const STATUT_ENREGISTREE = 'enregistree';
+    public const STATUT_CONFIRMEE = 'confirmee';
+    public const STATUT_PRETE = 'prete';
+    public const STATUT_TERMINEE = 'terminee';
+    public const STATUT_ANNULEE = 'annulee';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private ?\DateTime $dateHeure = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private \DateTimeImmutable $dateHeureResa;
 
     #[ORM\Column]
-    private ?int $nbPlace = null;
+    private int $nbPlace = 1;
 
     #[ORM\Column]
-    private ?bool $tablePrete = null;
+    private bool $isEnregistree = false;
 
-    #[ORM\Column(nullable: true)]
-    private ?bool $resaConfirmee = null;
+    #[ORM\Column]
+    private bool $isConfirmee = false;
 
-    #[ORM\ManyToOne(inversedBy: 'reservation')]
+    #[ORM\Column]
+    private bool $isPrete = false;
+
+    #[ORM\Column]
+    private bool $isTerminee = false;
+
+    #[ORM\Column]
+    private bool $isEnAttente = false;
+
+    #[ORM\Column]
+    private bool $isAnnulee = false;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private \DateTimeImmutable $createdAt;
+
+    #[ORM\ManyToOne(inversedBy: 'reservations')]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Client $client = null;
 
+    /** Relation « Concerner ». */
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Table $tableResa = null;
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?TableResto $tableResto = null;
 
-    #[ORM\ManyToOne(inversedBy: 'reservation')]
-    private ?User $user = null;
+    /** Relation « Gérer » : dernier membre de l'équipe ayant traité la réservation. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Utilisateur $utilisateur = null;
 
-    #[ORM\Column]
-    private ?bool $is_terminee = null;
+    public function __construct()
+    {
+        $this->dateHeureResa = new \DateTimeImmutable();
+        $this->createdAt = new \DateTimeImmutable();
+    }
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getDateHeure(): ?\DateTime
+    public function getDateHeureResa(): \DateTimeImmutable
     {
-        return $this->dateHeure;
+        return $this->dateHeureResa;
     }
 
-    public function setDateHeure(\DateTime $dateHeure): static
+    public function setDateHeureResa(\DateTimeImmutable $dateHeureResa): static
     {
-        $this->dateHeure = $dateHeure;
+        $this->dateHeureResa = $dateHeureResa;
 
         return $this;
     }
 
-    public function getNbPlace(): ?int
+    public function getNbPlace(): int
     {
         return $this->nbPlace;
     }
@@ -67,28 +104,81 @@ class Reservation
         return $this;
     }
 
-    public function isTablePrete(): ?bool
+    public function isEnregistree(): bool
     {
-        return $this->tablePrete;
+        return $this->isEnregistree;
     }
 
-    public function setTablePrete(bool $tablePrete): static
+    public function setIsEnregistree(bool $v): static
     {
-        $this->tablePrete = $tablePrete;
+        $this->isEnregistree = $v;
 
         return $this;
     }
 
-    public function isResaConfirmee(): ?bool
+    public function isConfirmee(): bool
     {
-        return $this->resaConfirmee;
+        return $this->isConfirmee;
     }
 
-    public function setResaConfirmee(?bool $resaConfirmee): static
+    public function setIsConfirmee(bool $v): static
     {
-        $this->resaConfirmee = $resaConfirmee;
+        $this->isConfirmee = $v;
 
         return $this;
+    }
+
+    public function isPrete(): bool
+    {
+        return $this->isPrete;
+    }
+
+    public function setIsPrete(bool $v): static
+    {
+        $this->isPrete = $v;
+
+        return $this;
+    }
+
+    public function isTerminee(): bool
+    {
+        return $this->isTerminee;
+    }
+
+    public function setIsTerminee(bool $v): static
+    {
+        $this->isTerminee = $v;
+
+        return $this;
+    }
+
+    public function isEnAttente(): bool
+    {
+        return $this->isEnAttente;
+    }
+
+    public function setIsEnAttente(bool $v): static
+    {
+        $this->isEnAttente = $v;
+
+        return $this;
+    }
+
+    public function isAnnulee(): bool
+    {
+        return $this->isAnnulee;
+    }
+
+    public function setIsAnnulee(bool $v): static
+    {
+        $this->isAnnulee = $v;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
     }
 
     public function getClient(): ?Client
@@ -103,39 +193,83 @@ class Reservation
         return $this;
     }
 
-    public function getTableResa(): ?Table
+    public function getTableResto(): ?TableResto
     {
-        return $this->tableResa;
+        return $this->tableResto;
     }
 
-    public function setTableResa(?Table $tableResa): static
+    public function setTableResto(?TableResto $tableResto): static
     {
-        $this->tableResa = $tableResa;
+        $this->tableResto = $tableResto;
 
         return $this;
     }
 
-    public function getUser(): ?User
+    public function getUtilisateur(): ?Utilisateur
     {
-        return $this->user;
+        return $this->utilisateur;
     }
 
-    public function setUser(?User $user): static
+    public function setUtilisateur(?Utilisateur $utilisateur): static
     {
-        $this->user = $user;
+        $this->utilisateur = $utilisateur;
 
         return $this;
     }
 
-    public function isTerminee(): ?bool
+    /** Réservation encore « vivante » (ni annulée ni terminée). */
+    public function isActive(): bool
     {
-        return $this->is_terminee;
+        return !$this->isAnnulee && !$this->isTerminee;
     }
 
-    public function setIsTerminee(bool $is_terminee): static
+    /** Statuts qui consomment des places (et une table) sur le créneau. */
+    public const STATUTS_OCCUPANTS = [self::STATUT_ENREGISTREE, self::STATUT_CONFIRMEE, self::STATUT_PRETE];
+
+    public const LIBELLES = [
+        self::STATUT_ATTENTE => 'En attente',
+        self::STATUT_ENREGISTREE => 'Enregistrée',
+        self::STATUT_CONFIRMEE => 'Confirmée',
+        self::STATUT_PRETE => 'Table prête',
+        self::STATUT_TERMINEE => 'Terminée',
+        self::STATUT_ANNULEE => 'Annulée',
+    ];
+
+    /**
+     * Change le statut en gardant les indicateurs du MCD cohérents :
+     * un seul indicateur est vrai à la fois (statut courant).
+     */
+    public function setStatut(string $statut): static
     {
-        $this->is_terminee = $is_terminee;
+        $this->isEnAttente = self::STATUT_ATTENTE === $statut;
+        $this->isEnregistree = self::STATUT_ENREGISTREE === $statut;
+        $this->isConfirmee = self::STATUT_CONFIRMEE === $statut;
+        $this->isPrete = self::STATUT_PRETE === $statut;
+        $this->isTerminee = self::STATUT_TERMINEE === $statut;
+        $this->isAnnulee = self::STATUT_ANNULEE === $statut;
 
         return $this;
+    }
+
+    public function getStatutLibelle(): string
+    {
+        return self::LIBELLES[$this->getStatut()];
+    }
+
+    public function occupeDesPlaces(): bool
+    {
+        return \in_array($this->getStatut(), self::STATUTS_OCCUPANTS, true);
+    }
+
+    public function getStatut(): string
+    {
+        return match (true) {
+            $this->isAnnulee => self::STATUT_ANNULEE,
+            $this->isTerminee => self::STATUT_TERMINEE,
+            $this->isPrete => self::STATUT_PRETE,
+            $this->isConfirmee => self::STATUT_CONFIRMEE,
+            $this->isEnregistree => self::STATUT_ENREGISTREE,
+            default => self::STATUT_ATTENTE,
+        };
     }
 }

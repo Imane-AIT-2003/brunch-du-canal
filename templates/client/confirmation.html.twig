@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Confirmer ma réservation{% endblock %}
+
+{% block body %}
+  <main class="confirmation-page">
+    <div class="confirmation-visual">
+      <img src="{{ asset('images/brunch-canal-hero.jpg') }}" alt="" />
+      <div>
+        <p class="eyebrow">Brunch du canal</p>
+        <blockquote>« Le bonheur tient parfois à une table au soleil. »</blockquote>
+        <span>Paris · Canal Saint-Martin</span>
+      </div>
+    </div>
+
+    <section class="confirmation-panel">
+      {% if confirmees %}
+        <div class="confirmation-form confirmed">
+          <div class="success-icon" aria-hidden="true">✓</div>
+          <p class="eyebrow">C’est confirmé</p>
+          <h1>Réservation confirmée</h1>
+          <p>Votre réservation associée à <strong>{{ email }}</strong> est maintenant confirmée. Nous avons hâte de vous recevoir.</p>
+          <div class="booking-ticket booking-ticket--list">
+            {% for r in confirmees %}
+              <div><small>{{ r.dateHeureResa|jour_fr }}</small><strong>{{ r.dateHeureResa|date('H:i') }} · {{ r.nbPlace }} personne{{ r.nbPlace > 1 ? 's' }}{% if r.tableResto %} · table n° {{ r.tableResto.numero }}{% endif %}</strong></div>
+            {% endfor %}
+          </div>
+          <a class="button button--dark" href="{{ path('app_home') }}">Retour à l’accueil <span>→</span></a>
+        </div>
+      {% else %}
+        <div class="confirmation-form">
+          <span class="mail-icon" aria-hidden="true">✉</span>
+          <p class="eyebrow">Dernière étape</p>
+          <h1>Confirmez votre réservation</h1>
+          <p>Saisissez l’adresse mail utilisée lors de votre réservation. Nous retrouverons votre demande en un instant.</p>
+          <form method="post" action="{{ path('app_confirmer') }}" novalidate>
+            <input type="hidden" name="_token" value="{{ csrf_token('confirmer') }}" />
+            <label>
+              <span>Adresse mail</span>
+              <input name="email" required type="email" placeholder="vous@exemple.fr" value="{{ email }}" />
+            </label>
+            {% if erreur %}<p class="form-error">{{ erreur }}</p>{% endif %}
+            <button class="button button--dark" type="submit">Confirmer ma réservation <span>→</span></button>
+          </form>
+          <small class="privacy-note">Vos informations sont traitées de manière confidentielle.</small>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+{% endblock %}

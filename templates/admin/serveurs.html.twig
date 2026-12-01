@@ -1,0 +1,61 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Serveurs{% endblock %}
+
+{% block body %}
+  <main class="admin-page">
+    <div class="admin-heading">
+      <div>
+        <p class="eyebrow">Back-office · Gérante</p>
+        <h1>Gestion des serveurs</h1>
+      </div>
+      <p class="muted">{{ equipe|length }} membres de l’équipe</p>
+    </div>
+
+    <section class="panel panel--table">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>Nom</th><th>Nom d’utilisateur</th><th>Contact</th><th>Rôle</th></tr>
+          </thead>
+          <tbody>
+            {% for u in equipe %}
+              <tr>
+                <td><strong>{{ u.prenom }} {{ u.nom }}</strong></td>
+                <td>{{ u.username }}</td>
+                <td><small>{{ u.email ?: '—' }}{% if u.telephone %} · {{ u.telephone }}{% endif %}</small></td>
+                <td>
+                  {% if u.gerant %}<span class="badge badge--confirmee">Gérante</span>
+                  {% else %}<span class="badge badge--enregistree">{{ u.chef ? 'Chef de salle' : 'Serveur' }}</span>{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <span>+</span>
+        <div><h2>Ajouter un serveur</h2><p>Créez son compte : il se connectera avec le nom d’utilisateur et le mot de passe que vous lui attribuez.</p></div>
+      </div>
+      <form method="post" action="{{ path('admin_serveurs') }}" novalidate>
+        <input type="hidden" name="_token" value="{{ csrf_token('serveur_creer') }}" />
+        {% if erreurs.general is defined %}<p class="form-error">{{ erreurs.general }}</p>{% endif %}
+        <div class="details-grid">
+          <label><span>Prénom</span><input name="prenom" required maxlength="50" value="{{ saisie.prenom }}" />{% if erreurs.prenom is defined %}<small class="field-error">{{ erreurs.prenom }}</small>{% endif %}</label>
+          <label><span>Nom</span><input name="nom" required maxlength="50" value="{{ saisie.nom }}" />{% if erreurs.nom is defined %}<small class="field-error">{{ erreurs.nom }}</small>{% endif %}</label>
+          <label><span>Nom d’utilisateur</span><input name="username" required maxlength="50" autocomplete="off" value="{{ saisie.username }}" />{% if erreurs.username is defined %}<small class="field-error">{{ erreurs.username }}</small>{% endif %}</label>
+          <label><span>Mot de passe</span><input name="password" type="password" required minlength="8" autocomplete="new-password" />{% if erreurs.password is defined %}<small class="field-error">{{ erreurs.password }}</small>{% endif %}</label>
+          <label><span>Adresse mail (facultatif)</span><input name="email" type="email" maxlength="100" value="{{ saisie.email }}" />{% if erreurs.email is defined %}<small class="field-error">{{ erreurs.email }}</small>{% endif %}</label>
+          <label><span>Téléphone (facultatif)</span><input name="telephone" type="tel" maxlength="50" value="{{ saisie.telephone }}" /></label>
+        </div>
+        <label class="check"><input type="checkbox" name="chef" value="1" /> Chef de salle</label>
+        <div class="form-footer form-footer--end">
+          <button class="button button--dark" type="submit">Créer le serveur <span>→</span></button>
+        </div>
+      </form>
+    </section>
+  </main>
+{% endblock %}

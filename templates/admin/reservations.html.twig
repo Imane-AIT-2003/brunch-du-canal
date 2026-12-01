@@ -1,0 +1,136 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Réservations{% endblock %}
+
+{% macro retour(onglet, jour) %}
+  <input type="hidden" name="onglet" value="{{ onglet }}" />
+  <input type="hidden" name="date" value="{{ jour ? jour|date('Y-m-d') : '' }}" />
+{% endmacro %}
+
+{% block body %}
+  {% import _self as m %}
+  <main class="admin-page">
+    <div class="admin-heading">
+      <div>
+        <p class="eyebrow">Back-office</p>
+        <h1>Réservations</h1>
+      </div>
+      <form class="date-filter" method="get" action="{{ path('admin_reservations') }}">
+        <input type="hidden" name="onglet" value="{{ onglet }}" />
+        <label>
+          <span>Filtrer par date</span>
+          <input type="date" name="date" value="{{ jour ? jour|date('Y-m-d') }}" onchange="this.form.submit()" />
+        </label>
+        {% if jour %}<a class="text-button" href="{{ path('admin_reservations', {onglet: onglet}) }}">Toutes les dates</a>{% endif %}
+      </form>
+    </div>
+
+    <section class="panel">
+      <p class="list-label">Occupation · {{ jour_occupation|jour_fr }} · 45 couverts par heure</p>
+      {% if ouvert %}
+        <div class="occupation">
+          {% for o in occupation %}
+            {% set taux = (o.occupees / o.capacite * 100)|round %}
+            <div class="occupation-slot {{ o.occupees >= o.capacite ? 'is-full' }}">
+              <strong>{{ o.heure }}</strong>
+              <span>{{ o.occupees }} / {{ o.capacite }}</span>
+              <div class="slot-meter"><i style="width: {{ taux }}%"></i></div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">Le restaurant est fermé ce jour-là (ouvert du mercredi au dimanche).</p>
+      {% endif %}
+    </section>
+
+    <nav class="admin-tabs" aria-label="Statut des réservations">
+      {% for cle, o in onglets %}
+        <a class="{{ cle == onglet ? 'active' }}" href="{{ path('admin_reservations', {onglet: cle, date: jour ? jour|date('Y-m-d') : null}) }}">{{ o.libelle }}<b>{{ o.nombre }}</b></a>
+      {% endfor %}
+    </nav>
+
+    <section class="panel panel--table">
+      {% if reservations is empty %}
+        <p class="muted empty">Aucune réservation dans cet onglet{{ jour ? ' pour cette date' }}.</p>
+      {% else %}
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date & heure</th>
+                <th>Client</th>
+                <th>Places</th>
+                <th>Table</th>
+                <th>Statut</th>
+                <th class="right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in reservations %}
+                <tr>
+                  <td><strong>{{ r.dateHeureResa|date('d/m') }} · {{ r.dateHeureResa|date('H:i') }}</strong><small>{{ r.dateHeureResa|jour_fr }}</small></td>
+                  <td><strong>{{ r.client.pseudo }}</strong><small>{{ r.client.email }} · {{ r.client.telephone }}</small></td>
+                  <td>{{ r.nbPlace }}</td>
+                  <td>
+                    {% if r.tableResto %}
+                      <strong>n° {{ r.tableResto.numero }}</strong><small>{{ r.tableResto.emplacement }} · {{ r.tableResto.nbPlace }} pl.</small>
+                    {% else %}
+                      <small class="todo">À attribuer</small>
+                    {% endif %}
+                  </td>
+                  <td><span class="badge badge--{{ r.statut }}">{{ r.statutLibelle }}</span></td>
+                  <td class="right">
+                    {% if r.active %}
+                      <div class="row-actions">
+                        {# Liste d'attente : attribuer une table → la réservation devient « enregistrée » #}
+                        {% if r.statut == 'attente' or (not r.tableResto and r.statut != 'prete') %}
+                          {% set libres = tables_libres[r.id] ?? [] %}
+                          {% if libres %}
+                            <form class="inline-form" method="post" action="{{ path('admin_reservation_attribuer', {id: r.id}) }}">
+                              <input type="hidden" name="_token" value="{{ csrf_token('resa' ~ r.id) }}" />
+                              {{ m.retour(onglet, jour) }}
+                              <select name="table" aria-label="Table à attribuer">
+                                {% for t in libres %}<option value="{{ t.id }}">n° {{ t.numero }} · {{ t.emplacement }} · {{ t.nbPlace }} pl.</option>{% endfor %}
+                              </select>
+                              <button class="button button--dark button--small" type="submit">Attribuer</button>
+                            </form>
+                          {% else %}
+                            <small class="todo">Aucune table libre</small>
+                          {% endif %}
+                        {% endif %}
+
+                        {% if r.statut == 'confirmee' and r.tableResto %}
+                          <form class="inline-form" method="post" action="{{ path('admin_reservation_prete', {id: r.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('resa' ~ r.id) }}" />
+                            {{ m.retour(onglet, jour) }}
+                            <button class="button button--dark button--small" type="submit">Table prête</button>
+                          </form>
+                        {% endif %}
+
+                        {% if r.statut in ['confirmee', 'prete'] %}
+                          <form class="inline-form" method="post" action="{{ path('admin_reservation_terminer', {id: r.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('resa' ~ r.id) }}" />
+                            {{ m.retour(onglet, jour) }}
+                            <button class="button button--outline button--small" type="submit">Terminer</button>
+                          </form>
+                        {% endif %}
+
+                        <form class="inline-form" method="post" action="{{ path('admin_reservation_annuler', {id: r.id}) }}" onsubmit="return confirm('Annuler cette réservation ? Le client sera prévenu par mail.');">
+                          <input type="hidden" name="_token" value="{{ csrf_token('resa' ~ r.id) }}" />
+                          {{ m.retour(onglet, jour) }}
+                          <button class="button button--danger button--small" type="submit">Annuler</button>
+                        </form>
+                      </div>
+                    {% else %}
+                      <small class="muted">{{ r.utilisateur ? r.utilisateur.prenom : '—' }}</small>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+{% endblock %}

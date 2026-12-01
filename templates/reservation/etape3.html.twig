@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ attente ? 'Liste d’attente' : 'Vos informations' }}{% endblock %}
+
+{% block body %}
+  <main class="inner-page booking-page">
+    <div class="page-heading">
+      <p class="eyebrow">Votre moment au bord de l’eau</p>
+      <h1>Réserver une table</h1>
+      <p>{{ attente ? 'Ce créneau est complet : inscrivez-vous sur la liste d’attente.' : 'Plus qu’une étape.' }}</p>
+    </div>
+
+    {% include 'reservation/_progress.html.twig' with {etape: 3} %}
+
+    <div class="booking-shell">
+      <form class="booking-content" method="post" action="{{ path('app_reserver_informations') }}" novalidate>
+        <input type="hidden" name="_token" value="{{ csrf_token('reservation') }}" />
+        <input type="hidden" name="date" value="{{ date }}" />
+        <input type="hidden" name="heure" value="{{ heure }}" />
+        <input type="hidden" name="places" value="{{ places }}" />
+        <input type="hidden" name="attente" value="{{ attente ? 1 : 0 }}" />
+
+        <div class="section-heading">
+          <span>03</span>
+          <div>
+            <h2>Vos informations</h2>
+            <p>Ces informations nous permettront de vous envoyer votre {{ attente ? 'notification' : 'confirmation' }}.</p>
+          </div>
+        </div>
+
+        {% if erreurs.general is defined %}<p class="form-error">{{ erreurs.general }}</p>{% endif %}
+
+        <div class="details-grid">
+          <label>
+            <span>Pseudonyme</span>
+            <input name="pseudo" required maxlength="50" placeholder="Votre prénom" value="{{ saisie.pseudo }}" />
+            {% if erreurs.pseudo is defined %}<small class="field-error">{{ erreurs.pseudo }}</small>{% endif %}
+          </label>
+          <label>
+            <span>Adresse mail</span>
+            <input name="email" required type="email" maxlength="100" placeholder="vous@exemple.fr" value="{{ saisie.email }}" />
+            {% if erreurs.email is defined %}<small class="field-error">{{ erreurs.email }}</small>{% endif %}
+          </label>
+          <label>
+            <span>Téléphone</span>
+            <input name="telephone" required type="tel" maxlength="20" placeholder="06 00 00 00 00" value="{{ saisie.telephone }}" />
+            {% if erreurs.telephone is defined %}<small class="field-error">{{ erreurs.telephone }}</small>{% endif %}
+          </label>
+        </div>
+
+        <div class="summary-strip">
+          <div><small>Votre réservation</small><strong>{{ jour|jour_fr }} · {{ heure }}</strong></div>
+          <div><small>Convives</small><strong>{{ places }} personne{{ places > 1 ? 's' }}{{ attente ? ' · liste d’attente' }}</strong></div>
+        </div>
+
+        <div class="form-footer">
+          <a class="text-button" href="{{ path('app_reserver_creneaux', {date: date, heure: heure, places: places}) }}">← Changer de créneau</a>
+          <button class="button button--dark" type="submit">
+            {{ attente ? 'Je m’inscris sur la liste d’attente' : 'Valider ma réservation' }} <span>→</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+{% endblock %}

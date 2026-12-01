@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
+#[ORM\Table(name: 'client')]
 class Client
 {
     #[ORM\Id]
@@ -16,26 +17,24 @@ class Client
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
-    private ?string $pseudo = null;
+    private string $pseudo = '';
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 50, nullable: true)]
     private ?string $prenom = null;
 
     #[ORM\Column(length: 100)]
-    private ?string $email = null;
+    private string $email = '';
 
     #[ORM\Column(length: 50)]
-    private ?string $telephone = null;
+    private string $telephone = '';
 
-    /**
-     * @var Collection<int, reservation>
-     */
-    #[ORM\OneToMany(targetEntity: reservation::class, mappedBy: 'client')]
-    private Collection $reservation;
+    /** @var Collection<int, Reservation> */
+    #[ORM\OneToMany(mappedBy: 'client', targetEntity: Reservation::class, cascade: ['remove'])]
+    private Collection $reservations;
 
     public function __construct()
     {
-        $this->reservation = new ArrayCollection();
+        $this->reservations = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -43,7 +42,7 @@ class Client
         return $this->id;
     }
 
-    public function getPseudo(): ?string
+    public function getPseudo(): string
     {
         return $this->pseudo;
     }
@@ -60,14 +59,14 @@ class Client
         return $this->prenom;
     }
 
-    public function setPrenom(string $prenom): static
+    public function setPrenom(?string $prenom): static
     {
         $this->prenom = $prenom;
 
         return $this;
     }
 
-    public function getEmail(): ?string
+    public function getEmail(): string
     {
         return $this->email;
     }
@@ -79,7 +78,7 @@ class Client
         return $this;
     }
 
-    public function getTelephone(): ?string
+    public function getTelephone(): string
     {
         return $this->telephone;
     }
@@ -91,33 +90,9 @@ class Client
         return $this;
     }
 
-    /**
-     * @return Collection<int, reservation>
-     */
-    public function getReservation(): Collection
+    /** @return Collection<int, Reservation> */
+    public function getReservations(): Collection
     {
-        return $this->reservation;
-    }
-
-    public function addReservation(reservation $reservation): static
-    {
-        if (!$this->reservation->contains($reservation)) {
-            $this->reservation->add($reservation);
-            $reservation->setClient($this);
-        }
-
-        return $this;
-    }
-
-    public function removeReservation(reservation $reservation): static
-    {
-        if ($this->reservation->removeElement($reservation)) {
-            // set the owning side to null (unless already changed)
-            if ($reservation->getClient() === $this) {
-                $reservation->setClient(null);
-            }
-        }
-
-        return $this;
+        return $this->reservations;
     }
 }

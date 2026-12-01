@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Suivre ma réservation{% endblock %}
+
+{% block body %}
+  <main class="confirmation-page">
+    <div class="confirmation-visual">
+      <img src="{{ asset('images/brunch-canal-hero.jpg') }}" alt="" />
+      <div>
+        <p class="eyebrow">Brunch du canal</p>
+        <blockquote>« Le bonheur tient parfois à une table au soleil. »</blockquote>
+        <span>Paris · Canal Saint-Martin</span>
+      </div>
+    </div>
+
+    <section class="confirmation-panel">
+      <div class="confirmation-form">
+        <span class="mail-icon" aria-hidden="true">✉</span>
+        <p class="eyebrow">Suivi</p>
+        <h1>Suivez votre réservation</h1>
+        <p>Saisissez l’adresse mail utilisée lors de votre réservation pour en connaître l’état.</p>
+        <form method="post" action="{{ path('app_suivi') }}" novalidate>
+          <input type="hidden" name="_token" value="{{ csrf_token('suivi') }}" />
+          <label>
+            <span>Adresse mail</span>
+            <input name="email" required type="email" placeholder="vous@exemple.fr" value="{{ email }}" />
+          </label>
+          {% if erreur %}<p class="form-error">{{ erreur }}</p>{% endif %}
+          <button class="button button--dark" type="submit">Suivre ma réservation <span>→</span></button>
+        </form>
+
+        {% if reservations %}
+          <ul class="suivi-list">
+            {% for r in reservations %}
+              <li>
+                <div>
+                  <strong>{{ r.dateHeureResa|jour_fr }} · {{ r.dateHeureResa|date('H:i') }}</strong>
+                  <small>{{ r.nbPlace }} personne{{ r.nbPlace > 1 ? 's' }}{% if r.tableResto %} · table n° {{ r.tableResto.numero }} ({{ r.tableResto.emplacement }}){% endif %}</small>
+                </div>
+                <span class="badge badge--{{ r.statut }}">{{ r.statutLibelle }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          {% if reservations|filter(r => r.statut == 'enregistree')|length %}
+            <p class="suivi-hint">Une réservation « enregistrée » doit être <a href="{{ path('app_confirmer') }}">confirmée</a> au plus tard 5 minutes avant l’heure d’arrivée.</p>
+          {% endif %}
+        {% endif %}
+
+        <small class="privacy-note">Vos informations sont traitées de manière confidentielle.</small>
+      </div>
+    </section>
+  </main>
+{% endblock %}

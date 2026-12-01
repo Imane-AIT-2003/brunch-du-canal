@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Demande enregistrée{% endblock %}
+
+{% block body %}
+  {% set attente = reservation.statut == 'attente' %}
+  <main class="inner-page booking-page">
+    {% include 'reservation/_progress.html.twig' with {etape: 4} %}
+
+    <div class="booking-shell">
+      <section class="booking-content success-card">
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <p class="eyebrow">{{ attente ? 'Liste d’attente' : 'Demande enregistrée' }}</p>
+        <h1>{{ attente ? 'Vous êtes sur la liste.' : 'Votre table vous attend.' }}</h1>
+        <p>
+          Merci <strong>{{ reservation.client.pseudo }}</strong>.
+          {% if attente %}
+            Un email vient d’être envoyé à <strong>{{ reservation.client.email }}</strong>. Dès qu’une table est attribuée, vous recevrez une notification : il ne vous restera qu’à valider votre réservation sur le site.
+          {% else %}
+            Un email récapitulatif vient d’être envoyé à <strong>{{ reservation.client.email }}</strong>. Pensez à confirmer votre réservation au plus tard 5 minutes avant votre heure d’arrivée, sans quoi elle sera annulée.
+          {% endif %}
+        </p>
+        <div class="booking-ticket">
+          <div><small>Date</small><strong>{{ reservation.dateHeureResa|jour_fr }}</strong></div>
+          <div><small>Heure</small><strong>{{ reservation.dateHeureResa|date('H:i') }}</strong></div>
+          <div><small>Table</small><strong>{{ reservation.tableResto ? 'N° ' ~ reservation.tableResto.numero ~ ' · ' ~ reservation.tableResto.emplacement : 'Attribuée par notre équipe' }}</strong></div>
+          <div><small>Convives</small><strong>{{ reservation.nbPlace }} personne{{ reservation.nbPlace > 1 ? 's' }}</strong></div>
+        </div>
+        <div class="success-actions">
+          {% if not attente %}
+            <a class="button button--dark" href="{{ path('app_confirmer') }}">Confirmer maintenant <span>→</span></a>
+          {% else %}
+            <a class="button button--dark" href="{{ path('app_suivi') }}">Suivre ma réservation <span>→</span></a>
+          {% endif %}
+          <a class="text-button" href="{{ path('app_home') }}">Retour à l’accueil</a>
+        </div>
+      </section>
+    </div>
+  </main>
+{% endblock %}

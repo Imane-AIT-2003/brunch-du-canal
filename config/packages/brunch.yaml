@@ -1,0 +1,12 @@
+# Paramètres métier du restaurant « Brunch du canal »
+parameters:
+    # Le restaurant débute avec 45 couverts : 45 places servies chaque heure.
+    app.capacite_par_heure: 45
+    app.places_max_par_reservation: 4
+    # Une réservation non confirmée 5 min avant l'heure d'arrivée est annulée.
+    app.delai_confirmation_minutes: 5
+    # On ne peut pas réserver un créneau qui commence dans moins de X minutes.
+    app.delai_reservation_minimum_minutes: 30
+    app.jours_reservation_max: 30
+    app.url_site: 'http://localhost:8000'
+    app.email_expediteur: 'reservations@brunchducanal.fr'

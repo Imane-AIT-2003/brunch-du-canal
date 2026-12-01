@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservation{% endblock %}
+{% block header_class %}{% endblock %}
+
+{% block body %}
+  <main class="home">
+    <section class="hero">
+      <img src="{{ asset('images/brunch-canal-hero.jpg') }}" alt="Brunch servi au bord du canal" />
+      <div class="hero-shade"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">Paris 10e · Au bord de l’eau</p>
+        <h1>Les matins ont<br />meilleur goût <em>ici.</em></h1>
+        <p class="hero-description">Une cuisine de saison, généreuse et faite maison, à savourer lentement au fil de l’eau.</p>
+        <div class="hero-actions">
+          <a class="button button--cream" href="{{ path('app_reserver') }}">Je réserve une table <span aria-hidden="true">→</span></a>
+          <a class="button button--ghost" href="{{ path('app_confirmer') }}">Je confirme ma réservation</a>
+          <a class="button button--ghost" href="{{ path('app_suivi') }}">Je suis ma réservation</a>
+        </div>
+      </div>
+      <div class="hero-hours">
+        <span>Ouvert du mercredi au dimanche</span>
+        <strong>9h00 — 16h00</strong>
+      </div>
+      <div class="scroll-note"><span></span>Découvrir</div>
+    </section>
+
+    <section class="intro">
+      <div class="intro-label"><span>01</span><p>Notre maison</p></div>
+      <div class="intro-copy">
+        <p class="eyebrow">À deux pas du canal Saint-Martin</p>
+        <h2>Une parenthèse gourmande,<br /><em>simplement.</em></h2>
+        <div class="intro-columns">
+          <p>Chez Brunch du canal, chaque assiette raconte une saison. Nos produits sont frais, locaux et choisis avec soin auprès de producteurs que nous connaissons.</p>
+          <p>Installez-vous sous la verrière ou sur notre terrasse au bord de l’eau, et laissez le temps ralentir autour d’un café et d’un brunch généreux.</p>
+        </div>
+      </div>
+      <div class="feature-stamp"><span>Fait maison</span><strong>depuis</strong><b>2018</b></div>
+    </section>
+  </main>
+{% endblock %}

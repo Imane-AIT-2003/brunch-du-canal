@@ -1,0 +1,79 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Tables{% endblock %}
+
+{% block body %}
+  <main class="admin-page">
+    <div class="admin-heading">
+      <div>
+        <p class="eyebrow">Back-office</p>
+        <h1>Gestion des tables</h1>
+      </div>
+      <p class="muted">{{ tables|length }} tables · {{ total_places }} places au total</p>
+    </div>
+
+    <section class="panel panel--table">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>Table</th><th>Emplacement</th><th>Places</th><th>Serveur responsable</th><th class="right">Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for t in tables %}
+              <tr>
+                <td><strong>n° {{ t.numero }}</strong></td>
+                <td>{{ t.emplacement }}</td>
+                <td>{{ t.nbPlace }}</td>
+                <td>
+                  <form class="inline-form" method="post" action="{{ path('admin_table_serveur', {id: t.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('table' ~ t.id) }}" />
+                    <select name="serveur" onchange="this.form.submit()" aria-label="Serveur responsable">
+                      <option value="">— Aucun —</option>
+                      {% for u in equipe %}<option value="{{ u.id }}" {{ t.serveur and t.serveur.id == u.id ? 'selected' }}>{{ u.nomComplet }}</option>{% endfor %}
+                    </select>
+                  </form>
+                </td>
+                <td class="right">
+                  <form class="inline-form" method="post" action="{{ path('admin_table_supprimer', {id: t.id}) }}" onsubmit="return confirm('Supprimer la table n° {{ t.numero }} ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('table' ~ t.id) }}" />
+                    <button class="button button--danger button--small" type="submit">Supprimer</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <span>+</span>
+        <div><h2>Ajouter une table</h2><p>Définissez son numéro, son emplacement et son nombre de places.</p></div>
+      </div>
+      <form method="post" action="{{ path('admin_table_ajouter') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('table_ajouter') }}" />
+        <div class="details-grid">
+          <label><span>Numéro</span><input name="numero" required maxlength="50" placeholder="16" /></label>
+          <label>
+            <span>Emplacement</span>
+            <select name="emplacement" required>
+              {% for e in emplacements %}<option value="{{ e }}">{{ e }}</option>{% endfor %}
+            </select>
+          </label>
+          <label><span>Nombre de places</span><input name="nb_place" type="number" min="1" max="12" value="2" required /></label>
+          <label>
+            <span>Serveur responsable (facultatif)</span>
+            <select name="serveur">
+              <option value="">— Aucun —</option>
+              {% for u in equipe %}<option value="{{ u.id }}">{{ u.nomComplet }}</option>{% endfor %}
+            </select>
+          </label>
+        </div>
+        <div class="form-footer form-footer--end">
+          <button class="button button--dark" type="submit">Ajouter la table <span>→</span></button>
+        </div>
+      </form>
+    </section>
+  </main>
+{% endblock %}

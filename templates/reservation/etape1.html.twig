@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réserver une table{% endblock %}
+
+{% block body %}
+  <main class="inner-page booking-page">
+    <div class="page-heading">
+      <p class="eyebrow">Votre moment au bord de l’eau</p>
+      <h1>Réserver une table</h1>
+      <p>Quelques étapes suffisent. Nous nous occupons du reste.</p>
+    </div>
+
+    {% include 'reservation/_progress.html.twig' with {etape: 1} %}
+
+    <div class="booking-shell">
+      <form class="booking-content" method="get" action="{{ path('app_reserver_creneaux') }}">
+        <div class="section-heading">
+          <span>01</span>
+          <div><h2>Quand souhaitez-vous venir ?</h2><p>Sélectionnez une date, une heure et le nombre de places pour découvrir les créneaux disponibles.</p></div>
+        </div>
+
+        <div class="schedule-grid schedule-grid--3">
+          <label>
+            <span>Date</span>
+            <div class="field">
+              <span class="field-icon" aria-hidden="true">□</span>
+              <input id="booking-date" name="date" type="date" required min="{{ min }}" max="{{ max }}" value="{{ date }}" />
+            </div>
+          </label>
+          <label>
+            <span>Heure</span>
+            <div class="field">
+              <span class="field-icon" aria-hidden="true">◷</span>
+              <select id="booking-time" name="heure" required>
+                <option value="">Choisir une heure</option>
+                {% for c in creneaux %}
+                  <option value="{{ c }}" {{ c == heure ? 'selected' }}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </label>
+          <label>
+            <span>Nombre de places</span>
+            <div class="field">
+              <span class="field-icon" aria-hidden="true">☺</span>
+              <select id="booking-places" name="places" required>
+                {% for n in 1..places_max %}
+                  <option value="{{ n }}" {{ n == places ? 'selected' }}>{{ n }} personne{{ n > 1 ? 's' }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-footer">
+          <p>Ouvert du mercredi au dimanche · Réservations jusqu’à 30 jours à l’avance · 4 places maximum.</p>
+          <button class="button button--dark" type="submit">Voir les créneaux <span>→</span></button>
+        </div>
+      </form>
+    </div>
+  </main>
+{% endblock %}
